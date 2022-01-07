@@ -55,11 +55,11 @@ xen.x86_64     4.4.4-222.el6     @anaconda-OracleVMServer-201811181839.x86_64/3.
 This means I should examine the code from stable release 4.4 at [https://github.com/xen-project/xen/tree/stable-4.4](https://github.com/xen-project/xen/tree/stable-4.4). It would appear that 4.4.4 is an Oracle extension to the stable release. I can expect some minor differences in the code.
 # Reviewing Source Code
 
-Since GITHUB does not really have good text search tools, I decided to clone the repository as follows (using the advice from Git Clone Branch – How to clone a specific branch):
+Since GITHUB does not really have good text search tools, I decided to clone the repository as follows (using the advice from [Git Clone Branch – How to clone a specific branch](https://www.freecodecamp.org/news/git-clone-branch-how-to-clone-a-specific-branch/)):
 ```bash
 git clone --branch stable-4.4 git@github.com:xen-project/xen.git
 ```
-A snippet of code from `pygrub` from the above trace-back shows. The trace-back refers to line #931, but the source code shows that the exception is raised at line #922. Why is the variable, `fs`, null?:
+A snippet of code from [pygrub](https://github.com/xen-project/xen/blob/stable-4.4/tools/pygrub/src/pygrub) from the above trace-back shows:
 ```python
 # Did looping through partitions find us a kernel?
 if fs is None:
@@ -80,7 +80,9 @@ if chosencfg["ramdisk"]:
 else:
     initrd = None
 ```
-Prior to the above snippet is the following (from `pygrub`):
+Why is the variable, `fs`, null?:
+
+Prior to the above snippet is the following (from [pygrub](https://github.com/xen-project/xen/blob/stable-4.4/tools/pygrub/src/pygrub)):
 ```python
 # get list of offsets into file which start partitions
 if part_offs is None:
@@ -115,7 +117,7 @@ for offset in part_offs:
 if list_entries:
     sys.exit(0)
 ```
-The variable, `fs`, is set to None at lines #907 and #914. Since there is no other traceback, then line #907 is the most likely place that `fs` is set to `None`. Since I am not using Solaris nor Netware, I can assume that the problem arises in `run_grub`.
+The variable, `fs`, is set to `None` at two (2) lines above. Since there is no other traceback, then the first line is the most likely place that `fs` is set to `None`. Since I am not using Solaris nor Netware, I can assume that the problem arises in `run_grub`.
 ```python	
 def run_grub(file, entry, fs, cfg_args):
     global g
