@@ -228,6 +228,34 @@ The `Grub` class initialisation code, from the GIT version of [`pygrub`](https:/
    239              self.read_config(file, fs)
 ```
 In the initialisation of the `Grub` class, the `read_config` method is called at line #239 assuming the passed parameter, `file`, is not set to `None`.
+
+What we are looking for is where `self.cf.images` is set. I used the following command to see where `self.cf.images` is referenced:
+```bash
+grep -n self.cf.images ~/Documents/Miscellaneous/xen/tools/pygrub/src/pygrub
+```
+The results are:
+```
+273:        for y in range(self.start_image, len(self.cf.images)):
+274:            i = self.cf.images[y]
+410:                self.selected_image = len(self.cf.images) - 1
+485:            for i in range(len(self.cf.images)):
+486:                if self.cf.images[i].title == title:
+491:        if sel > len(self.cf.images):
+562:                img = self.cf.images[self.selected_image]
+572:                img = self.cf.images[self.selected_image]
+604:            elif self.selected_image >= len(self.cf.images):
+605:                self.selected_image = len(self.cf.images) - 1
+```
+The variable, `self.cf.images`, is not explicity set. Let's expand the search for where `self.cf` is set using the following command:
+```bash
+grep -nE "self.cf\s*=" ~/Documents/Miscellaneous/xen/tools/pygrub/src/pygrub
+```
+The results are:
+```
+449:                self.cf = parser()
+457:                self.cf = parser()
+```
+Both of these lines are in the `read_config` method of the `Grub` class.
 ### read_config method of Grub Class
 The `Grub` class method, `read_config`, from the GIT version of [`pygrub`](https://github.com/xen-project/xen/blob/stable-4.4/tools/pygrub/src/pygrub), is:
 ```python
@@ -286,7 +314,11 @@ Since the following run time errors were not encountered:
 1. Line #422 "Unable to access..."
 2. Line #461 "couldn't find bootloader..."
 
-I can assume that line #466 is reached.
+I can assume that line #466 is reached, but there were no messages of the form, "Using %s to parse %s" on standard error output. Unless these are suppressed, I can safely assume that the parameter,`fs`, is set to `None`. This means that the code in the block between line #448 and #452 is executed.
+
+The parameter,`fs`, is passed to the `Grub` object initialisation at line #631 in the `run_grub` function. This parameter is passed unmodified from the call to `run_grub` at line #901 from the variable, `fs`.
+
+The variable, `fs`, is set by the call to `fsimage.open` at line #893.
 
 As an aside, the current platform is determined as follows (for use at line #424):
 ```bash
