@@ -320,6 +320,8 @@ The parameter,`fs`, is passed to the `Grub` object initialisation at line #631 i
 
 The variable, `fs`, is set by the call to `fsimage.open` at line #893.
 
+#### Determining Current Platform
+
 As an aside, the current platform is determined as follows (for use at line #424):
 ```bash
 [root@victoria ~]# python
@@ -330,3 +332,36 @@ Type "help", "copyright", "credits" or "license" for more information.
 >>> platform.machine()
 'x86_64'
 ```
+
+## Tracking fs Variable
+
+The variable, `fs`, appears to be central to understanding the flow of program, `pygrub`. I used the following command to find all references to where this variable is set:
+
+```bash
+cd xen/tools/pygrub/src
+grep -En '\Wfs\W\s*=' pygrub
+```
+
+The results are:
+```
+234:    def __init__(self, file, fs = None):
+417:    def read_config(self, fn, fs = None):
+418:        """Read the given file to parse the config.  If fs = None, then
+799:    fs = None
+893:            fs = fsimage.open(file, offset, bootfsoptions)
+907:            fs = None
+914:            fs = None
+```
+
+The variable, `fs`, is only really set at line #893 from the call to `fsimage.open`.
+
+
+
+
+
+
+
+
+
+
+
